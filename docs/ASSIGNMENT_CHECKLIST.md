@@ -109,7 +109,7 @@ Verified on the final committed source with `npm run typecheck`, `npm run lint`,
 | --- | --- | --- |
 | Vitest unit tests | ✅ | 11 files, **175/175** passing |
 | Reproducible test scripts | ✅ | `npm test`, `npm run test:e2e`, `npm run screenshots`, `scripts/run-e2e-prod.js`, `scripts/capture-screenshots.js` |
-| Reuse `puppeteer-core`; E2E flows 1–9 + keyboard/mobile checks against production build | ✅ | `tests/e2e/helpers.js`, `tests/e2e/flows.js`; **15/15** passing in 94.0 s against `next start` |
+| Reuse `puppeteer-core`; E2E flows 1–9 + keyboard/mobile checks against production build | ✅ | `tests/e2e/helpers.js`, `tests/e2e/flows.js`; **15/15** passing on the final audit in 114.9 s (preceding consecutive run 94.0 s) against `next start` |
 | Honest actual counts and limitations | ✅ | `TEST_REPORT.md`, README §19/§22 |
 | Typecheck / lint / build | ✅ | `tsc --noEmit` pass; `next lint` zero findings; `next build` 7 static routes |
 | Dependency audit | ⚠️ | 7 advisories (6 moderate, 1 high) in ESLint 8 and Next 15→PostCSS tooling chains; fixes require semver-major upgrades (ESLint 10 / Next 16). Not force-applied; documented in README §22 and `TEST_REPORT.md` |

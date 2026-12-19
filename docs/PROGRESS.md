@@ -16,7 +16,7 @@ This log tracks the STRIDE assignment from the pre-existing Phase 1.1–1.3 cata
 | Phase 5 Confirmation | ✅ Complete |
 | Unit tests | ✅ 11 files, 175/175 passing |
 | Production build | ✅ Passing (7 static routes) |
-| Browser E2E (Puppeteer, production build) | ✅ 15/15 passing in 94.0 s |
+| Browser E2E (Puppeteer, production build) | ✅ 15/15 passing (114.9 s final audit; 94.0 s preceding run) |
 | Screenshots (10) | ✅ Captured from production UI and visually inspected |
 | Documentation suite | ✅ README (23 sections) + 7 companion docs |
 | Live deployment (Vercel) | ⚠️ Blocked — no Vercel CLI/link/auth in environment; manual steps documented |
@@ -90,7 +90,7 @@ This log tracks the STRIDE assignment from the pre-existing Phase 1.1–1.3 cata
 
 - Added `puppeteer-core` dev dependency, `scripts/run-e2e-prod.js`, `tests/e2e/helpers.js`, `tests/e2e/flows.js` (10 functional/keyboard flows + 5 responsive layouts = 15 scenarios).
 - Fixed real issues found while testing: dialog Tab wrap escaping to browser chrome (`dialogFocus.ts`); corrupted storage rewrite for bag and cleanup for invalid order; favicon 404 (`app/icon.svg`); disabled-state semantics verified.
-- Final E2E run: **15/15 passed in 94.0 s** (exit 0); final unit run **175/175**; typecheck/build/lint pass.
+- Final E2E runs: **15/15 passed in 94.0 s**, then **15/15 passed in 114.9 s** in the final post-documentation audit (both exit 0); final unit run **175/175**; typecheck/build/lint pass.
 - Added `scripts/capture-screenshots.js`; generated and visually inspected 10 PNGs at 1440×900 and 390×844 in `docs/screenshots/`.
 
 ### Documentation and deployment check

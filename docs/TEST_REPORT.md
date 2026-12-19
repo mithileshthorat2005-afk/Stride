@@ -26,7 +26,7 @@ No test was run against the dev server for E2E; all browser checks and screensho
 | 2 | ESLint | `npm run lint` (`next lint`) | ✅ **Pass** (exit 0) | "No ESLint warnings or errors"; Next prints a deprecation notice for `next lint` |
 | 3 | Unit tests | `npm test` (`vitest run`) | ✅ **Pass** (exit 0) | **11 files passed, 175/175 tests passed**, 1.06 s (run varies ~1–3 s) |
 | 4 | Production build | `npm run build` | ✅ **Pass** (exit 0) | 9/9 static pages generated, 7 routes in manifest, shared JS 103 kB |
-| 5 | Browser E2E | `npm run test:e2e` | ✅ **Pass** (exit 0) | **15/15 scenarios in 94.0 s**, production server on :3100 auto-started and stopped |
+| 5 | Browser E2E | `npm run test:e2e` | ✅ **Pass** (exit 0) | **15/15 scenarios in 114.9 s** on final audit (preceding consecutive run 94.0 s); production server on :3100 auto-started and stopped |
 | 6 | Screenshots | `npm run screenshots` | ✅ **Pass** (exit 0) | 10 PNGs generated from production UI; all visually inspected |
 | 7 | Dependency audit | `npm audit` | ⚠️ **7 advisories** | 6 moderate, 1 high, 0 critical; fixes require semver-major upgrades; see §8 |
 | 8 | Live deployment | Vercel CLI | ⚠️ **Blocked** | No `vercel` CLI/link/auth in environment; no URL claimed; see §9 |
@@ -108,30 +108,32 @@ All routes are statically prerendered. `app/icon.svg` serves `/icon.svg` (0 B in
 
 Each scenario gets a fresh browser context (isolated `localStorage` and history) at 1440×900 unless it is a layout scenario. Every scenario collects console errors, page errors and HTTP responses with status ≥ 400 and asserts all three are empty at the end.
 
-### Final run — 15/15 passed in 94.0 s (exit 0)
+### Final audit run — 15/15 passed in 114.9 s (exit 0)
+
+The table records the final post-documentation audit run. A consecutive run of the identical suite immediately beforehand passed 15/15 in 94.0 s; per-scenario times vary with machine load (for example Flow 4 took 6.9 s in the earlier run and 14.7 s in the final audit).
 
 | # | Scenario | Time | Key assertions |
 | --- | --- | --- | --- |
-| 01 | Flow 1 · UPI success, confirmation snapshot, refresh and continue shopping | 7.5 s | Add Drift Low UK 9 ×2, bag totals, coupon/delivery rules, saved address, UPI Google Pay, processing state, success snapshot fields, refresh persistence, Continue shopping clears bag + order, direct `/success` fallback |
-| 02 | Flow 2 · Multi-variant bag, size-change merge and Mastercard demo payment | 5.9 s | Two variants, change size to merge quantities, rebuilt lines, demo Mastercard formatter/brand chip/pay, card fields not in storage, success snapshot order ID/items/meta |
-| 03 | Flow 3 · Free-delivery threshold feedback and low-value cash on delivery | 3.9 s | ₹998/₹999-style under-threshold delivery fee and shortfall copy, add item to unlock free delivery, COD allowed below ₹5,000, COD success wording "placed"/due on delivery |
-| 04 | Flow 4 · High-value COD block, address edit/add validation and net banking | 6.9 s | COD blocked/invalidated at payable ≥ ₹5,000, edit saved address, invalid empty add-address errors, Enter submit of valid new address, net banking HDFC quick pick, processing/success |
-| 05 | Flow 5 · Coupon eligibility, manual entry, apply, invalidation and removal | 4.0 s | Available/unavailable split, best-offer badge tracking, manual errors (empty/unknown/case-insensitive), apply returns to `/bag`, already-applied handling, decrement invalidates STRIDE200 with notice, remove coupon, apply via card, switch coupon, remove |
-| 06 | Flow 6 · Refresh persistence, payment draft reset and corrupted storage handling | 12.1 s | Reload keeps bag/order; payment drafts reset on refresh; corrupted bag JSON, unknown/duplicate/unavailable items sanitized and rewritten; invalid order removed; fallback shown; clean storage restored |
-| 07 | Flow 7 · `fail@upi` simulated failure preserves the bag and retry succeeds | 5.8 s | Processing state, failure alert, no order created, bag + storage unchanged, retry with Google Pay succeeds, snapshot reflects retry |
-| 08 | Flow 8 · Empty checkout/success fallbacks and back-navigation guards | 6.6 s | Empty bag guards on `/bag`, `/checkout`, `/success`; Continue shopping paths; direct `/success` shows "No recent order"; no stale order after clearing |
-| 09 | Flow 9 · Repeated rapid pay clicks create exactly one order | 6.9 s | Multiple rapid `Pay` clicks/enter presses during processing → exactly one processing cycle and one persisted order snapshot/order ID |
-| 10 | Flow 10 · Keyboard operation, dialog focus trap and reduced-motion support | 6.5 s | Single H1/lang/viewport/landmarks, 12 products, images with alt, permanent polite live region, Tab to first size button with visible ≥ 2 px outline, Enter opens dialog, focus inside, 18 Tabs never escape (explicit wrap), Escape restores focus and scroll lock clears, disabled/unavailable sizes + `aria-pressed`, Enter adds item + toast, keyboard dismiss, coupon form label/hint/error/Enter submit, reduced-motion animation names/durations |
-| 11 | Layout 360×800 · mobile overflow, footer clearance and fixed pay bar | 5.5 s | No horizontal overflow, footer exact text/height, controls clear footer at bottom, mobile pay bar sits on footer, pay button fits viewport, routes reachable |
-| 12 | Layout 390×844 · mobile overflow, footer clearance and fixed pay bar | 5.3 s | Same mobile checks at iPhone-class viewport |
-| 13 | Layout 768×1024 · tablet overflow, footer clearance and fixed pay bar | 5.5 s | Same checks at tablet width (still below `lg`) |
-| 14 | Layout 1024×768 · desktop breakpoint, sticky summary and pay placement | 5.2 s | `lg` breakpoint switches to desktop aside; sticky summary at top; desktop pay button visible and clear of footer; no mobile pay bar |
-| 15 | Layout 1440×900 · desktop overflow, sticky summary and pay placement | 5.2 s | Same desktop checks at wide viewport |
+| 01 | Flow 1 · UPI success, confirmation snapshot, refresh and continue shopping | 9.4 s | Add Drift Low UK 9 ×2, bag totals, coupon/delivery rules, saved address, UPI Google Pay, processing state, success snapshot fields, refresh persistence, Continue shopping clears bag + order, direct `/success` fallback |
+| 02 | Flow 2 · Multi-variant bag, size-change merge and Mastercard demo payment | 8.6 s | Two variants, change size to merge quantities, rebuilt lines, demo Mastercard formatter/brand chip/pay, card fields not in storage, success snapshot order ID/items/meta |
+| 03 | Flow 3 · Free-delivery threshold feedback and low-value cash on delivery | 4.6 s | ₹998/₹999-style under-threshold delivery fee and shortfall copy, add item to unlock free delivery, COD allowed below ₹5,000, COD success wording "placed"/due on delivery |
+| 04 | Flow 4 · High-value COD block, address edit/add validation and net banking | 14.7 s | COD blocked/invalidated at payable ≥ ₹5,000, edit saved address, invalid empty add-address errors, Enter submit of valid new address, net banking HDFC quick pick, processing/success |
+| 05 | Flow 5 · Coupon eligibility, manual entry, apply, invalidation and removal | 6.5 s | Available/unavailable split, best-offer badge tracking, manual errors (empty/unknown/case-insensitive), apply returns to `/bag`, already-applied handling, decrement invalidates STRIDE200 with notice, remove coupon, apply via card, switch coupon, remove |
+| 06 | Flow 6 · Refresh persistence, payment draft reset and corrupted storage handling | 12.2 s | Reload keeps bag/order; payment drafts reset on refresh; corrupted bag JSON, unknown/duplicate/unavailable items sanitized and rewritten; invalid order removed; fallback shown; clean storage restored |
+| 07 | Flow 7 · `fail@upi` simulated failure preserves the bag and retry succeeds | 6.0 s | Processing state, failure alert, no order created, bag + storage unchanged, retry with Google Pay succeeds, snapshot reflects retry |
+| 08 | Flow 8 · Empty checkout/success fallbacks and back-navigation guards | 7.0 s | Empty bag guards on `/bag`, `/checkout`, `/success`; Continue shopping paths; direct `/success` shows "No recent order"; no stale order after clearing |
+| 09 | Flow 9 · Repeated rapid pay clicks create exactly one order | 7.1 s | Multiple rapid `Pay` clicks/enter presses during processing → exactly one processing cycle and one persisted order snapshot/order ID |
+| 10 | Flow 10 · Keyboard operation, dialog focus trap and reduced-motion support | 6.7 s | Single H1/lang/viewport/landmarks, 12 products, images with alt, permanent polite live region, Tab to first size button with visible ≥ 2 px outline, Enter opens dialog, focus inside, 18 Tabs never escape (explicit wrap), Escape restores focus and scroll lock clears, disabled/unavailable sizes + `aria-pressed`, Enter adds item + toast, keyboard dismiss, coupon form label/hint/error/Enter submit, reduced-motion animation names/durations |
+| 11 | Layout 360×800 · mobile overflow, footer clearance and fixed pay bar | 6.0 s | No horizontal overflow, footer exact text/height, controls clear footer at bottom, mobile pay bar sits on footer, pay button fits viewport, routes reachable |
+| 12 | Layout 390×844 · mobile overflow, footer clearance and fixed pay bar | 5.5 s | Same mobile checks at iPhone-class viewport |
+| 13 | Layout 768×1024 · tablet overflow, footer clearance and fixed pay bar | 5.8 s | Same checks at tablet width (still below `lg`) |
+| 14 | Layout 1024×768 · desktop breakpoint, sticky summary and pay placement | 5.7 s | `lg` breakpoint switches to desktop aside; sticky summary at top; desktop pay button visible and clear of footer; no mobile pay bar |
+| 15 | Layout 1440×900 · desktop overflow, sticky summary and pay placement | 5.5 s | Same desktop checks at wide viewport |
 
 **Final summary output:**
 
 ```text
-E2E summary: 15/15 scenarios passed, 0 failed in 94.0s
+E2E summary: 15/15 scenarios passed, 0 failed in 114.9s
 E2E_EXIT=0
 ```
 
@@ -147,7 +149,7 @@ Testing was iterative; failures during development were triaged and fixed rather
 6. **Real app fix — dialog focus trap:** native modal dialogs allowed Tab from the last control to escape to browser chrome in headless Chromium. Added `components/ui/dialogFocus.ts` (`trapTabKeyWithin`) and wired it into both size dialogs; verified by 18 consecutive Tab presses staying inside.
 7. **Real app fix — corrupted storage cleanup:** bag hydration now distinguishes "no stored value" from "unreadable stored value" using `readStoredText` and rewrites cleaned/corrupt states; order hydration removes invalid stored snapshots instead of leaving dead data. Added unit coverage for `readStoredText` (unit count moved 174 → 175).
 8. **Invalid generated expectations:** removed an unintended `waitForText("Popular banks")` (uppercase legend) in favour of waiting for real bank buttons.
-9. **Test timing flake — final run:** Flow 10 briefly failed once at the assertion checking `body.style.overflow !== "hidden"` immediately after Escape, because the React scroll-lock cleanup effect had not yet committed. The test now waits for the overflow style to be restored before asserting (13 ms race, not an app defect). The re-run passed 15/15 in 94.0 s.
+9. **Test timing flake:** Flow 10 briefly failed once at the assertion checking `body.style.overflow !== "hidden"` immediately after Escape, because the React scroll-lock cleanup effect had not yet committed. The test now waits for the overflow style to be restored before asserting (13 ms race, not an app defect). The re-run passed 15/15 in 94.0 s, and the final post-documentation audit passed 15/15 in 114.9 s.
 10. **Runner cleanup noise:** the production server teardown uses `taskkill /F`, which exits non-zero on Windows; the runner now ignores teardown exit codes when it initiated the stop. Final run exited 0 with no teardown error.
 
 ## 7. Screenshots verification

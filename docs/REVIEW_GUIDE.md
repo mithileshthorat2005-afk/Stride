@@ -14,7 +14,7 @@ For the exact behaviour that was tested, use the production build:
 ```bash
 npm run build
 npm run start        # http://localhost:3000
-npm run test:e2e     # optional: 15 scenarios in ~94 s on port 3100
+npm run test:e2e     # optional: 15 scenarios in ~95–115 s on port 3100
 ```
 
 No environment variables, backend or credentials are needed. Use a private window for a clean `localStorage`.
@@ -107,7 +107,7 @@ No environment variables, backend or credentials are needed. Use a private windo
 | `npm run lint` | Pass (0 findings; Next prints `next lint` deprecation notice) |
 | `npm test` | 11 files, **175/175** tests |
 | `npm run build` | Pass; 7 static routes; shared JS 103 kB |
-| `npm run test:e2e` | **15/15** scenarios in 94.0 s against production build |
+| `npm run test:e2e` | **15/15** scenarios in 114.9 s on final audit (94.0 s preceding run) against production build |
 | `npm run screenshots` | 10 PNGs generated and visually inspected |
 | `npm audit` | 7 advisories (6 moderate, 1 high) in ESLint 8 / Next 15→PostCSS tooling chains; documented, not force-fixed |
 

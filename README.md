@@ -274,7 +274,7 @@ Verified on the committed source (Windows, Node 24.11.0, npm 11.6.1):
 | Lint | `npm run lint` | **Pass** — no warnings/errors (`next lint` prints Next 16 deprecation notice) |
 | Unit tests | `npm test` | **Pass** — 11 files, **175/175** tests (Vitest 5.1.2) |
 | Production build | `npm run build` | **Pass** — 7 static routes prerendered, shared JS 103 kB |
-| Browser E2E | `npm run test:e2e` | **Pass** — **15/15** scenarios in **94.0 s** against production build on :3100 (Edge headless via `puppeteer-core`) |
+| Browser E2E | `npm run test:e2e` | **Pass** — **15/15** scenarios on the final audit run in **114.9 s** (preceding consecutive run 94.0 s; timings vary with load) against production build on :3100 (Edge headless via `puppeteer-core`) |
 | Screenshots | `npm run screenshots` | **Pass** — 10 PNGs captured from production UI |
 | npm audit | `npm audit` | **7 advisories** (6 moderate, 1 high) in dev/build tooling chains — see [Known Limitations](#22-known-limitations--trade-offs) |
 

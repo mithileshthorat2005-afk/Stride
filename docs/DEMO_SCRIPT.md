@@ -48,7 +48,7 @@ Reference stills (same states): `docs/screenshots/01-catalogue-desktop.png` … 
 
 ```bash
 npm run build
-npm run test:e2e    # 15/15 browser scenarios in ~94 s, includes all flows above
+npm run test:e2e    # 15/15 browser scenarios in ~95–115 s, includes all flows above
 npm run screenshots # regenerates the 10 PNGs in docs/screenshots/
 ```
 
