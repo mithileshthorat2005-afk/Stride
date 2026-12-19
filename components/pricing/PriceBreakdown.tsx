@@ -25,15 +25,24 @@ export function PriceBreakdown({
 
   return (
     <dl className="space-y-2.5 text-sm">
-      <div className="flex items-baseline justify-between gap-4">
+      <div
+        data-breakdown-row="totalMrp"
+        className="flex items-baseline justify-between gap-4"
+      >
         <dt className="text-muted">Total MRP</dt>
         <dd>{formatINR(pricing.totalMrp)}</dd>
       </div>
-      <div className="flex items-baseline justify-between gap-4">
+      <div
+        data-breakdown-row="productDiscount"
+        className="flex items-baseline justify-between gap-4"
+      >
         <dt className="text-muted">Product discount</dt>
         <dd className="text-success">− {formatINR(pricing.productDiscount)}</dd>
       </div>
-      <div className="flex items-baseline justify-between gap-4">
+      <div
+        data-breakdown-row="couponDiscount"
+        className="flex items-baseline justify-between gap-4"
+      >
         <dt className="text-muted">{couponLabel}</dt>
         <dd className={pricing.couponDiscount > 0 ? "text-success" : undefined}>
           {pricing.couponDiscount > 0
@@ -41,12 +50,18 @@ export function PriceBreakdown({
             : formatINR(0)}
         </dd>
       </div>
-      <div className="flex items-baseline justify-between gap-4">
+      <div
+        data-breakdown-row="deliveryFee"
+        className="flex items-baseline justify-between gap-4"
+      >
         <dt className="text-muted">Delivery fee</dt>
         <dd>{deliveryIsFree ? "Free" : formatINR(pricing.deliveryFee)}</dd>
       </div>
       {showPayable ? (
-        <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-line pt-3">
+        <div
+          data-breakdown-row="payable"
+          className="mt-1 flex items-baseline justify-between gap-4 border-t border-line pt-3"
+        >
           <dt className="text-base font-semibold text-ink">{payableLabel}</dt>
           <dd className="font-display text-xl font-semibold text-ink">
             {formatINR(pricing.payable)}

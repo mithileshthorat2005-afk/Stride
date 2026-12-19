@@ -28,6 +28,7 @@ import {
   BAG_STORAGE_KEY,
   getBrowserStorage,
   readJson,
+  readStoredText,
   writeJson,
 } from "@/lib/storage";
 import type { PersistedBagState } from "@/types/bag";
@@ -114,6 +115,7 @@ export function hydrateBagStore(): void {
   }
 
   const storage = getBrowserStorage("local");
+  const rawText = readStoredText(storage, BAG_STORAGE_KEY);
   const raw = readJson(storage, BAG_STORAGE_KEY);
   const sanitized = sanitizeBagState(raw, products);
   const { state: bag, removedMessage } = revalidateAppliedCoupon(
@@ -130,7 +132,12 @@ export function hydrateBagStore(): void {
     couponNotice: removedMessage,
   };
 
-  if (raw !== null && JSON.stringify(raw) !== JSON.stringify(bag)) {
+  // Rewrite whenever stored data existed but was unreadable or required
+  // cleaning, so corrupted entries are replaced by a valid persisted state.
+  if (
+    rawText !== null &&
+    (raw === null || JSON.stringify(raw) !== JSON.stringify(bag))
+  ) {
     persist(bag);
   }
 

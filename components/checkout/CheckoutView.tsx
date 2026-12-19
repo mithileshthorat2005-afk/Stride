@@ -376,6 +376,7 @@ export function CheckoutView() {
 
               <button
                 type="button"
+                data-pay-variant="desktop"
                 onClick={handlePay}
                 disabled={!canPay}
                 aria-busy={paymentStatus.status === "processing"}
@@ -396,7 +397,10 @@ export function CheckoutView() {
       </Container>
 
       {/* Mobile: total and pay action stay visible above the fixed footer. */}
-      <div className="fixed inset-x-0 bottom-[calc(var(--footer-height)+env(safe-area-inset-bottom))] z-30 border-t border-line bg-canvas lg:hidden">
+      <div
+        data-mobile-paybar="true"
+        className="fixed inset-x-0 bottom-[calc(var(--footer-height)+env(safe-area-inset-bottom))] z-30 border-t border-line bg-canvas lg:hidden"
+      >
         <Container className="py-3">
           {paymentStatus.status === "failed" ? (
             <p
@@ -417,6 +421,7 @@ export function CheckoutView() {
             </div>
             <button
               type="button"
+              data-pay-variant="mobile"
               onClick={handlePay}
               disabled={!canPay}
               aria-busy={paymentStatus.status === "processing"}

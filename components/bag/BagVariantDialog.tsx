@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { trapTabKeyWithin } from "@/components/ui/dialogFocus";
 import { useBodyScrollLock } from "@/components/ui/useBodyScrollLock";
 import type { BagActionResult } from "@/store/bag-store";
 import type { Product } from "@/types/product";
@@ -42,6 +43,7 @@ export function BagVariantDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={onClose}
+      onKeyDown={trapTabKeyWithin}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();

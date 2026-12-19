@@ -10,6 +10,7 @@ import {
 import {
   getBrowserStorage,
   ORDER_STORAGE_KEY,
+  readStoredText,
 } from "@/lib/storage";
 import type { OrderSnapshot } from "@/types/order";
 
@@ -64,7 +65,13 @@ export function hydrateOrderStore(): void {
     return;
   }
 
-  const order = loadOrderSnapshot(getBrowserStorage("local"));
+  const storage = getBrowserStorage("local");
+  const rawText = readStoredText(storage, ORDER_STORAGE_KEY);
+  const order = loadOrderSnapshot(storage);
+  if (rawText !== null && order === null) {
+    // Remove corrupted or invalid snapshots instead of keeping dead data.
+    clearOrderSnapshot(storage);
+  }
   setState({ hydrated: true, order });
 }
 

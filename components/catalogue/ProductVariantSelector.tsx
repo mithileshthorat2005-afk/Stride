@@ -4,6 +4,7 @@ import Image from "next/image";
 import { X } from "lucide-react";
 import { useRef, useState, type MouseEvent } from "react";
 
+import { trapTabKeyWithin } from "@/components/ui/dialogFocus";
 import { useBodyScrollLock } from "@/components/ui/useBodyScrollLock";
 import { formatINR } from "@/lib/currency";
 import { addToBag } from "@/store/bag-store";
@@ -105,6 +106,7 @@ export function ProductVariantSelector({ product }: { product: Product }) {
         data-variant-selector="true"
         aria-labelledby={`variant-selector-title-${product.id}`}
         onClose={handleDialogClose}
+        onKeyDown={trapTabKeyWithin}
         onClick={handleBackdropClick}
         className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[90dvh] w-full max-w-none border-0 bg-canvas p-0 text-ink backdrop:bg-ink/30 md:inset-0 md:m-auto md:max-h-[85vh] md:max-w-[34rem]"
       >

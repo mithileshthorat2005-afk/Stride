@@ -7,6 +7,7 @@ import {
   getBrowserStorage,
   ORDER_STORAGE_KEY,
   readJson,
+  readStoredText,
   removeStoredItem,
   writeJson,
   type StorageLike,
@@ -84,6 +85,14 @@ describe("readJson / writeJson / removeStoredItem", () => {
     storage.setItem("key", "value");
     removeStoredItem(storage, "key");
     expect(storage.values.has("key")).toBe(false);
+  });
+
+  it("exposes raw stored text, including corrupted payloads, so it can be cleaned", () => {
+    const storage = new MemoryStorage();
+    expect(readStoredText(storage, "missing")).toBeNull();
+    storage.setItem("broken", "{not valid json");
+    expect(readStoredText(storage, "broken")).toBe("{not valid json");
+    expect(readStoredText(null, "broken")).toBeNull();
   });
 
   it("returns null for browser storage outside the browser", () => {

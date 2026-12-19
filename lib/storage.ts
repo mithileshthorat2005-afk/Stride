@@ -25,18 +25,30 @@ export function getBrowserStorage(kind: "local" | "session"): StorageLike | null
   }
 }
 
-/** Reads and parses JSON; corrupted or missing values return null. */
-export function readJson(storage: StorageLike | null, key: string): unknown {
+/** Raw stored string for a key; null when missing or storage is blocked. */
+export function readStoredText(
+  storage: StorageLike | null,
+  key: string,
+): string | null {
   if (!storage) {
     return null;
   }
 
   try {
-    const raw = storage.getItem(key);
-    if (raw === null) {
-      return null;
-    }
+    return storage.getItem(key);
+  } catch {
+    return null;
+  }
+}
 
+/** Reads and parses JSON; corrupted or missing values return null. */
+export function readJson(storage: StorageLike | null, key: string): unknown {
+  const raw = readStoredText(storage, key);
+  if (raw === null) {
+    return null;
+  }
+
+  try {
     return JSON.parse(raw) as unknown;
   } catch {
     return null;
