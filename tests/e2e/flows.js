@@ -1891,6 +1891,11 @@ test("Flow 10 · Keyboard operation, dialog focus trap and reduced-motion suppor
     await page.waitForFunction(() => document.querySelector("dialog[open]") === null, {
       timeout: 4000,
     });
+    // The scroll-lock effect cleanup runs after React commits the closed state.
+    await page.waitForFunction(
+      () => document.body.style.overflow !== "hidden",
+      { timeout: 4000 },
+    );
     const afterEscape = await page.evaluate(() => ({
       activeLabel: document.activeElement?.getAttribute("aria-label"),
       activeText: (document.activeElement?.innerText || "").trim(),
