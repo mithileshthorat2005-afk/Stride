@@ -1,15 +1,13 @@
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
 
 import { Container } from "./Container";
+import { BagLink } from "./BagLink";
 
 const NAV_ITEMS = [
-  { label: "Shop all", href: "#catalogue" },
-  { label: "The collection", href: "#collection" },
+  { label: "Shop all", href: "/#catalogue" },
+  { label: "The collection", href: "/#collection" },
+  { label: "Offers", href: "/coupons" },
 ] as const;
-
-/** Bag is intentionally empty until the bag phase. */
-const BAG_ITEM_COUNT = 0;
 
 export function Header() {
   return (
@@ -23,7 +21,7 @@ export function Header() {
             STRIDE.
           </Link>
 
-          <nav aria-label="Collection" className="hidden md:block">
+          <nav aria-label="Primary" className="hidden md:block">
             <ul className="flex items-center gap-10">
               {NAV_ITEMS.map((item) => (
                 <li key={item.label}>
@@ -38,21 +36,7 @@ export function Header() {
             </ul>
           </nav>
 
-          <button
-            type="button"
-            aria-label={`Shopping bag, ${BAG_ITEM_COUNT} items`}
-            className="justify-self-end rounded-full p-2 transition-colors hover:bg-surface"
-          >
-            <span className="flex items-center gap-1.5">
-              <ShoppingBag aria-hidden="true" className="h-5 w-5" strokeWidth={1.6} />
-              <span
-                aria-hidden="true"
-                className="min-w-5 rounded-full border border-line px-1 text-center text-[10px] font-medium leading-4"
-              >
-                {BAG_ITEM_COUNT}
-              </span>
-            </span>
-          </button>
+          <BagLink />
         </div>
       </Container>
     </header>

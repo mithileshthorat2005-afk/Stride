@@ -7,9 +7,12 @@
   --color-canvas: #f5f3ed;
   --color-surface: #ece9e1;
   --color-ink: #171717;
-  --color-muted: #77756c;
-  --color-success: #45754b;
+  --color-muted: #6b6960;
+  --color-success: #3f6b45;
+  --color-danger: #a13a2f;
   --color-line: #d8d5cc;
+  /* Footer height (py-3 + one 1rem line + 1px border) so overlays can sit above it. */
+  --footer-height: 2.5625rem;
 }
 
 @layer base {
@@ -29,5 +32,28 @@
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
+  }
+}
+
+@keyframes stride-check-in {
+  from {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@layer utilities {
+  .animate-check-in {
+    animation: stride-check-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-check-in {
+      animation: none;
+    }
   }
 }

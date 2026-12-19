@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import { X } from "lucide-react";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 
+import { useBodyScrollLock } from "@/components/ui/useBodyScrollLock";
 import { formatINR } from "@/lib/currency";
+import { addToBag } from "@/store/bag-store";
 import type { Product, ProductVariant } from "@/types/product";
 
 export function ProductVariantSelector({ product }: { product: Product }) {
@@ -13,7 +15,7 @@ export function ProductVariantSelector({ product }: { product: Product }) {
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
     null,
   );
-  const [confirmation, setConfirmation] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   /**
    * Validity is always derived from the product's variants, never from a
@@ -24,27 +26,7 @@ export function ProductVariantSelector({ product }: { product: Product }) {
       (variant) => variant.id === selectedVariantId && variant.inStock,
     ) ?? null;
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const { body } = document;
-    const previousOverflow = body.style.overflow;
-    const previousPaddingRight = body.style.paddingRight;
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-
-    body.style.overflow = "hidden";
-    if (scrollbarWidth > 0) {
-      body.style.paddingRight = `${scrollbarWidth}px`;
-    }
-
-    return () => {
-      body.style.overflow = previousOverflow;
-      body.style.paddingRight = previousPaddingRight;
-    };
-  }, [isOpen]);
+  useBodyScrollLock(isOpen);
 
   function openSelector() {
     const dialog = dialogRef.current;
@@ -59,7 +41,7 @@ export function ProductVariantSelector({ product }: { product: Product }) {
       .forEach((openDialog) => openDialog.close());
 
     setSelectedVariantId(null);
-    setConfirmation(null);
+    setErrorMessage(null);
     dialog.showModal();
     setIsOpen(true);
   }
@@ -71,7 +53,7 @@ export function ProductVariantSelector({ product }: { product: Product }) {
   function handleDialogClose() {
     setIsOpen(false);
     setSelectedVariantId(null);
-    setConfirmation(null);
+    setErrorMessage(null);
   }
 
   function handleBackdropClick(event: MouseEvent<HTMLDialogElement>) {
@@ -86,7 +68,7 @@ export function ProductVariantSelector({ product }: { product: Product }) {
     }
 
     setSelectedVariantId(variant.id);
-    setConfirmation(null);
+    setErrorMessage(null);
   }
 
   function handleAddToBag() {
@@ -95,11 +77,15 @@ export function ProductVariantSelector({ product }: { product: Product }) {
       return;
     }
 
-    // Submission boundary: a future bag action only needs to replace this
-    // development confirmation with the real bag update.
-    setConfirmation(
-      `Development preview: UK ${selectedVariant.size} would be added to the bag. Bag state is not implemented yet.`,
-    );
+    const result = addToBag(product.id, selectedVariant.id);
+    if (!result.ok) {
+      setErrorMessage(result.message);
+      return;
+    }
+
+    // Closing resets the selection; the global toast confirms the addition
+    // and offers a shortcut to the bag.
+    closeSelector();
   }
 
   return (
@@ -197,12 +183,9 @@ export function ProductVariantSelector({ product }: { product: Product }) {
           </div>
 
           <div className="border-t border-line px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-4 md:pb-5">
-            {confirmation ? (
-              <p
-                role="status"
-                className="mb-3 text-xs leading-relaxed text-success"
-              >
-                {confirmation}
+            {errorMessage ? (
+              <p role="alert" className="mb-3 text-xs leading-relaxed text-danger">
+                {errorMessage}
               </p>
             ) : null}
 

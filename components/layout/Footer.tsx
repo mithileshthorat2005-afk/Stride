@@ -8,7 +8,7 @@ export function Footer() {
   return (
     <footer className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)]">
       <Container>
-        <p className="py-3 text-center text-xs text-muted">
+        <p className="py-3 text-center text-xs leading-4 text-muted">
           Made with ❤️ by Mithilesh Thorat
         </p>
       </Container>

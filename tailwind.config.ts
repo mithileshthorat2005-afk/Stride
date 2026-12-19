@@ -14,6 +14,7 @@ const config: Config = {
         ink: "var(--color-ink)",
         muted: "var(--color-muted)",
         success: "var(--color-success)",
+        danger: "var(--color-danger)",
         line: "var(--color-line)",
       },
       fontFamily: {
