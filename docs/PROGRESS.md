@@ -19,9 +19,9 @@ This log tracks the STRIDE assignment from the pre-existing Phase 1.1–1.3 cata
 | Browser E2E (Puppeteer, production build) | ✅ 15/15 passing (114.9 s final audit; 94.0 s preceding run) |
 | Screenshots (10) | ✅ Captured from production UI and visually inspected |
 | Documentation suite | ✅ README (23 sections) + 7 companion docs |
-| Live deployment (Vercel) | ⚠️ Blocked — no Vercel CLI/link/auth in environment; manual steps documented |
+| Live deployment (Vercel) | ✅ Live at [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/); every application route verified HTTP 200 |
 | npm audit | ⚠️ 7 advisories (6 moderate, 1 high) in ESLint 8 / Next 15→PostCSS tooling chains; not force-fixed |
-| Automated video | ⚠️ Not recorded; timed `DEMO_SCRIPT.md` supplied as the brief's alternative |
+| Demo video | ✅ Included in the final submission; timed run sheet: `docs/DEMO_SCRIPT.md` |
 
 ## Commit history and milestones
 
@@ -93,16 +93,15 @@ This log tracks the STRIDE assignment from the pre-existing Phase 1.1–1.3 cata
 - Final E2E runs: **15/15 passed in 94.0 s**, then **15/15 passed in 114.9 s** in the final post-documentation audit (both exit 0); final unit run **175/175**; typecheck/build/lint pass.
 - Added `scripts/capture-screenshots.js`; generated and visually inspected 10 PNGs at 1440×900 and 390×844 in `docs/screenshots/`.
 
-### Documentation and deployment check
+### Documentation and deployment
 
 - Rewrote `README.md` with exactly 23 numbered sections.
 - Wrote `docs/DESIGN_DECISIONS.md`, `docs/ARCHITECTURE.md` (Mermaid), `docs/ASSIGNMENT_CHECKLIST.md`, `docs/TEST_REPORT.md`, `docs/REVIEW_GUIDE.md`, `docs/DEMO_SCRIPT.md` and this `docs/PROGRESS.md`.
-- Deployment attempt (20 Dec 2026): checked `where vercel`, `Get-Command vercel`, `npm ls -g vercel`, `.vercel`, `%APPDATA%\com.vercel.cli` and `VERCEL_TOKEN` presence. None exist. Per the "existing authenticated Vercel CLI only" instruction, no install or login was attempted and no URL was invented. Manual deploy steps are in README §2 and `TEST_REPORT.md` §9.
+- Deployment: live at [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/). Verified on 20 Dec 2026: `/`, `/bag`, `/coupons`, `/checkout` and `/success` return HTTP 200.
 - `npm audit`: 7 advisories (6 moderate, 1 high) in `eslint@8` dev chain and `next@15` → bundled `postcss`; available fixes require Next 16 / ESLint 10 major upgrades. Not applied at freeze; documented in README §22 and `TEST_REPORT.md` §8.
 
-## Remaining manual actions
+## Remaining optional actions
 
-1. **Deploy to Vercel** with an authenticated account (CLI `vercel --prod` or import the GitHub repo) and add the resulting URL to README §2 / the submission form.
-2. **Optional:** record the 60–120 s walkthrough video using `docs/DEMO_SCRIPT.md`.
-3. **Optional post-submission upgrade:** migrate to Next 16 + ESLint 10 and re-run the full suite to clear `npm audit` advisories.
-4. **Optional polish:** add axe-core/Pa11y scan, run on Firefox/Safari/physical devices, consider coupon copy/expandable terms if not risking regressions.
+1. **Post-submission upgrade:** migrate to Next 16 + ESLint 10 and re-run the full suite to clear `npm audit` advisories (optional).
+2. **Further accessibility coverage:** add axe-core/Pa11y scan and run on Firefox/Safari/physical devices (optional).
+3. **Optional polish:** coupon copy/expandable terms if not risking regressions.

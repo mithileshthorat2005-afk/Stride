@@ -6,13 +6,13 @@ STRIDE is a complete, frontend-only sneaker store demo built with Next.js (App R
 
 | Quick link | Location |
 | --- | --- |
-| Live demo URL | **Not deployed yet** — see [Live Demo & Deployment Status](#2-live-demo--deployment-status) |
+| Live demo | [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/) |
 | Reviewer tour | [`docs/REVIEW_GUIDE.md`](docs/REVIEW_GUIDE.md) |
 | Architecture | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
 | Design decisions | [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) |
 | Test report | [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) |
 | Assignment checklist | [`docs/ASSIGNMENT_CHECKLIST.md`](docs/ASSIGNMENT_CHECKLIST.md) |
-| Demo script | [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) |
+| Demo video | Included in the final submission — run sheet: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) |
 | Progress log | [`docs/PROGRESS.md`](docs/PROGRESS.md) |
 
 ---
@@ -25,27 +25,29 @@ STRIDE is a complete, frontend-only sneaker store demo built with Next.js (App R
 - **Persistence:** bag and last completed order are stored in `localStorage` under versioned keys (`stride.bag.v1`, `stride.order.v1`); derived prices are never stored.
 - **Runtime shape:** every route is statically prerendered. Only interactive islands are client components; there is no API route, server action, database or external service.
 
-## 2. Live Demo & Deployment Status
+## 2. Live Demo & Deployment
 
-**Status: not deployed.** The assignment asks for deployment using an existing authenticated Vercel CLI only if available. In this environment (checked 20 Dec 2026):
+**Live demo:** [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/)
 
-- no `vercel` executable on `PATH` and no global npm `vercel` package,
-- no `.vercel` project link in the repository,
-- no Vercel CLI config directory (`%APPDATA%\com.vercel.cli`),
-- no `VERCEL_TOKEN` environment variable.
+STRIDE is deployed on Vercel and serves the complete production application. Verified on 20 Dec 2026:
 
-The CLI was therefore **not** installed and no URL is claimed. To deploy manually:
+| Route | Status |
+| --- | --- |
+| `/` | 200 — STRIDE catalogue |
+| `/bag` | 200 — Your bag |
+| `/coupons` | 200 — Coupons & offers |
+| `/checkout` | 200 — Checkout |
+| `/success` | 200 — Order confirmed |
 
-1. Push this repository to GitHub (already synced to `origin/main`).
-2. Either import the repo at [vercel.com/new](https://vercel.com/new), or run locally after authenticating:
-   ```bash
-   npm install -g vercel
-   vercel login
-   vercel link
-   vercel --prod
-   ```
-3. Accept the auto-detected **Next.js** framework preset. Build command: `npm run build`; install command: `npm install`; output uses the default `.next`. No environment variables are required. Node 20+ is recommended (verified locally on Node 24.11.0).
-4. After deploy, smoke-test `/`, `/bag`, `/coupons`, `/checkout` and `/success`, and add the resulting URL here.
+The deployment is frontend-only: no environment variables, API routes, database or external services are required. The standard Next.js Vercel preset builds the app with `npm install` + `npm run build` and serves the `.next` output.
+
+To run the identical production build locally:
+
+```bash
+npm install
+npm run build
+npm run start        # http://localhost:3000
+```
 
 ## 3. Screenshots
 
@@ -62,7 +64,7 @@ All ten screenshots are real captures from the production build (`npm run build 
 - Desktop demo: Drift Low ×2 + Arc Low ×1 (selling subtotal ₹4,297) → RUN20 applied (20% capped at ₹500, highlighted as **Best offer**) → UPI / Google Pay → paid demo confirmation (payable ₹3,797).
 - Mobile demo: Drift Low + Everyday Knit (selling subtotal ₹1,698) → STRIDE200 applied (−₹200) → Cash on delivery → order placed confirmation (₹1,498 due on delivery).
 - Coupon screenshots are scrolled to the available/unavailable lists so the eligibility states and the best-offer highlight are visible; the mobile bag screenshot is scrolled to the order summary and checkout action.
-- An automated 60–120 s video was not recorded; [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) provides a timed, reproducible walkthrough instead.
+- A 60–120 s demo video is included in the final submission; [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) is the timed run sheet used to reproduce the recorded walkthrough.
 
 ## 4. Features
 
@@ -276,6 +278,7 @@ Verified on the committed source (Windows, Node 24.11.0, npm 11.6.1):
 | Production build | `npm run build` | **Pass** — 7 static routes prerendered, shared JS 103 kB |
 | Browser E2E | `npm run test:e2e` | **Pass** — **15/15** scenarios on the final audit run in **114.9 s** (preceding consecutive run 94.0 s; timings vary with load) against production build on :3100 (Edge headless via `puppeteer-core`) |
 | Screenshots | `npm run screenshots` | **Pass** — 10 PNGs captured from production UI |
+| Live deployment | [stride-nine-henna.vercel.app](https://stride-nine-henna.vercel.app/) | **Pass** — all five application routes return HTTP 200 |
 | npm audit | `npm audit` | **7 advisories** (6 moderate, 1 high) in dev/build tooling chains — see [Known Limitations](#22-known-limitations--trade-offs) |
 
 Unit coverage includes pricing thresholds (₹998/₹999/₹1,000), coupon expiry/min-order/caps/rounding/best-offer, bag store transitions and sanitization, storage corruption/errors, address/mobile/PIN validation, payment validation (UPI/card/netbanking/COD threshold), order snapshot/IDs and catalogue behaviour. E2E covers flows 1–9 plus keyboard/dialog/reduced-motion, corrupted storage, refresh persistence and five responsive layouts. Details and limitations are in [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
@@ -301,7 +304,6 @@ Demo data: saved addresses from Aarav Sharma (fictional); manual UPI IDs like `d
 
 ## 22. Known Limitations & Trade-offs
 
-- **Not deployed:** no authenticated Vercel CLI in the environment, so no live URL exists yet (manual steps in section 2).
 - **npm audit (7 total: 6 moderate, 1 high, 0 critical):**
   - `eslint@8.57.1` (dev dependency) → `file-entry-cache` → `flat-cache` → `rimraf` → `glob` advisory GHSA-c6wh-w8c3-cv3g (moderate). Fix offered: `eslint@10.17.0` (semver major, breaking config migration).
   - `next@15.5.31` → bundled `postcss` (direct Next dependency, build tooling): advisories GHSA-qx2v-qp2m-jg93 (moderate), GHSA-6g55-p6wh-862q (high), GHSA-fxqj-rqcc-2cmp (moderate), GHSA-r28c-9q8g-f849 (high). Fix offered: `next@16.5.3` (semver major).
@@ -310,7 +312,6 @@ Demo data: saved addresses from Aarav Sharma (fictional); manual UPI IDs like `d
 - **Storage scope:** state is per-browser-origin `localStorage`; cross-tab live sync and cross-device sync are not implemented.
 - **Browser coverage:** E2E is automated only on desktop Edge (Chromium) headless via `puppeteer-core`; Firefox/Safari and physical devices were not automated. Responsive checks use viewport emulation.
 - **Automated accessibility tooling:** keyboard, focus, semantics, announcements and reduced-motion were verified by scripted assertions; a full axe-core/Pa11y scan was not run. Contrast was set by token choice, not exhaustively measured per element.
-- **No video:** a 60–120 s automated recording was not produced; [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) is the reproducible alternative.
 - **Screenshot crops:** fixed-footer viewports show scrollable content continuing below the footer on long pages (bag/success mobile, checkout desktop); controls and summaries highlighted in captures are fully clear of the footer.
 - **E2E environment dependencies:** tests need a production build first and a local Edge/Chrome executable (or `E2E_BROWSER_PATH`); port 3100/3101 must be free.
 - **`next lint` deprecation:** Next.js 15 emits a deprecation warning for `next lint`; lint still passes with zero findings.
@@ -321,5 +322,7 @@ Demo data: saved addresses from Aarav Sharma (fictional); manual UPI IDs like `d
 - **Screenshots:** ten PNGs in [`docs/screenshots/`](docs/screenshots/).
 - **Scripts:** `npm run dev`, `build`, `start`, `lint`, `typecheck`, `test`, `test:e2e`, `screenshots`.
 - **Git:** branch `main`, remote `origin` → `https://github.com/mithileshthorat2005-afk/Stride.git`; see [`docs/PROGRESS.md`](docs/PROGRESS.md) for milestone hashes.
-- **Manual actions remaining:** deploy via Vercel (blocker above), optionally record the walkthrough video, optionally add the live URL to this README.
+- **Live demo:** [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/) — deployed on Vercel; every application route verified with HTTP 200.
+- **Demo video:** included in the final submission; [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) is the timed run sheet for the recorded walkthrough.
+- **Optional post-submission upgrades:** migrate to Next 16 + ESLint 10 to clear audit advisories, and add automated axe/Pa11y coverage.
 - **Credits:** product illustrations are adapted/recolored public-domain sneaker artwork — see `public/images/products/CREDITS.md`; icons by Lucide; fonts Space Grotesk and Inter via Google Fonts / `next/font`. Built with ❤️ by Mithilesh Thorat.

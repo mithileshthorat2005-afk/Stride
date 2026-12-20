@@ -418,15 +418,16 @@ flowchart LR
 - E2E tests launch a fresh browser context per scenario, against `next start` (never dev mode). Every flow asserts no console errors, no page errors and no HTTP status ≥ 400.
 - Scripts are deterministic and tear down the temporary server; `E2E_PORT`, `SCREENSHOT_PORT`, `E2E_BASE_URL`, `E2E_BROWSER_PATH` allow reruns on other machines/ports.
 
-## 12. Deployment topology (intended)
+## 12. Deployment topology
 
 ```mermaid
 flowchart LR
-  browser["Browser"] -->|"HTTPS"| cdn["Vercel static edge/CDN"]
+  browser["Browser"] -->|"HTTPS"| cdn["Vercel edge/CDN"]
   cdn --> html["Prerendered HTML + RSC payload + assets"]
   browser <--> local[("Browser localStorage")]
 ```
 
-- The app is compatible with any static/Node host that runs `next build` + `next start` or Vercel's Next.js preset.
+- The application is live at [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/) on Vercel.
+- The deployment serves the five application routes (`/`, `/bag`, `/coupons`, `/checkout`, `/success`) with HTTP 200.
 - No environment variables, server functions, databases or external domains are required at runtime.
-- Deployment is pending manual execution because no authenticated Vercel CLI was available in the build environment (see README §2 and `PROGRESS.md`).
+- The same production output runs locally with `npm run build` + `npm run start`.

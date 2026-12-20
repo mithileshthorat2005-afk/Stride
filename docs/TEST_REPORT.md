@@ -29,7 +29,7 @@ No test was run against the dev server for E2E; all browser checks and screensho
 | 5 | Browser E2E | `npm run test:e2e` | ✅ **Pass** (exit 0) | **15/15 scenarios in 114.9 s** on final audit (preceding consecutive run 94.0 s); production server on :3100 auto-started and stopped |
 | 6 | Screenshots | `npm run screenshots` | ✅ **Pass** (exit 0) | 10 PNGs generated from production UI; all visually inspected |
 | 7 | Dependency audit | `npm audit` | ⚠️ **7 advisories** | 6 moderate, 1 high, 0 critical; fixes require semver-major upgrades; see §8 |
-| 8 | Live deployment | Vercel CLI | ⚠️ **Blocked** | No `vercel` CLI/link/auth in environment; no URL claimed; see §9 |
+| 8 | Live deployment | Vercel URL | ✅ **Pass** | Live at [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/); `/`, `/bag`, `/coupons`, `/checkout` and `/success` return HTTP 200 |
 
 ## 3. TypeScript and lint
 
@@ -186,21 +186,25 @@ Actual result after adding `puppeteer-core` as a dev dependency:
 
 **Decision:** not force-fixed. Both available fixes are semver-major framework/linter upgrades (Next 15 → 16 and ESLint 8 → 10) that could break config/build behaviour at submission freeze. STRIDE is statically prerendered, ships fixed CSS and accepts no user-supplied CSS, source maps, uploads or dynamic stylesheets, so these paths are not reachable from app input. This remains a documented risk and a recommended post-submission upgrade.
 
-## 9. Deployment attempt and blocker
+## 9. Live deployment
 
-Checked on 20 Dec 2026:
+**Live URL:** [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/)
 
-- `where.exe vercel` → not found; `Get-Command vercel` → none.
-- `npm ls -g vercel --depth=0` → empty.
-- `.vercel` project link → absent.
-- `%APPDATA%\com.vercel.cli` → absent.
-- `VERCEL_TOKEN` → not set (boolean check only; no secrets read or printed).
+STRIDE is deployed on Vercel. Verified on 20 Dec 2026:
 
-Per the brief's "existing authenticated Vercel CLI only" rule, no CLI install, login or token fabrication was attempted and **no live URL is claimed**. Manual deployment steps are documented in README §2 (`npm i -g vercel` → `vercel login` → `vercel link` → `vercel --prod`, or import the GitHub repo at vercel.com/new; framework Next.js, build `npm run build`, no env vars required).
+| Route | Status | Page title |
+| --- | --- | --- |
+| `/` | 200 | STRIDE. - Premium Sneakers |
+| `/bag` | 200 | Your bag - STRIDE. |
+| `/coupons` | 200 | Coupons & offers - STRIDE. |
+| `/checkout` | 200 | Checkout - STRIDE. |
+| `/success` | 200 | Order confirmed - STRIDE. |
+
+The deployment serves the production Next.js application with no environment variables, API routes, database or external services required. Local production parity is available with `npm run build` + `npm run start`.
 
 ## 10. Limitations and checks not performed
 
-- **No automated video** (60–120 s): `docs/DEMO_SCRIPT.md` provides a timed walkthrough instead.
+The final submission includes a demo video; [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) is its timed run sheet. The following checks were not part of the automated verification:
 - **No axe-core/Pa11y automated WCAG scan** or screen-reader software session (NVDA/VoiceOver). Scripted keyboard, focus-trap, semantics, ARIA/live-region, reduced-motion and label checks were performed in E2E Flow 10; contrast ratios were computed for primary tokens. Hairline borders are deliberately subtle and may not meet 3:1 non-text contrast on their own.
 - **No Firefox/Safari/real mobile device automation.** All browser automation ran on headless Microsoft Edge (Chromium) on Windows. Responsive checks use viewport emulation at five sizes.
 - **No load, performance-budget, visual-regression or cross-tab storage tests.**

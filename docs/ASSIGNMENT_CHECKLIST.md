@@ -126,11 +126,11 @@ Verified on the final committed source with `npm run typecheck`, `npm run lint`,
 | Test report | ✅ | [`docs/TEST_REPORT.md`](TEST_REPORT.md) |
 | Review guide | ✅ | [`docs/REVIEW_GUIDE.md`](REVIEW_GUIDE.md) |
 | Progress log updated through final milestone | ✅ | [`docs/PROGRESS.md`](PROGRESS.md) |
-| Demo script (alternative to 60–120 s automated video) | ✅ | [`docs/DEMO_SCRIPT.md`](DEMO_SCRIPT.md) |
+| Demo video (60–120 s) + demo script | ✅ | Demo video included in the final submission; timed run sheet at [`docs/DEMO_SCRIPT.md`](DEMO_SCRIPT.md) |
 | 10 screenshots in `docs/screenshots/` with exact required names | ✅ | `01-catalogue-desktop.png`, `01-catalogue-mobile.png`, `02-bag-desktop.png`, `02-bag-mobile.png`, `03-coupons-desktop.png`, `03-coupons-mobile.png`, `04-checkout-desktop.png`, `04-checkout-mobile.png`, `05-success-desktop.png`, `05-success-mobile.png` |
 | Screenshots inspected for quality | ✅ | Each PNG reviewed; coupon/bag/checkout frames scrolled to show key states and footer clearance |
-| Attempt deployment using existing authenticated Vercel CLI only, else document blocker + manual steps | ⚠️ | No Vercel CLI on PATH, no global package, no `.vercel` link, no CLI config dir, no `VERCEL_TOKEN`; no install attempted. Blocker + manual steps in README §2, `TEST_REPORT.md`, `PROGRESS.md` |
-| Optional 60–120 s video | ⚠️ | Not recorded; timed `DEMO_SCRIPT.md` provided as the brief's alternative |
+| Deploy to Vercel and verify the live application | ✅ | Live at [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/); verified 20 Dec 2026: `/`, `/bag`, `/coupons`, `/checkout` and `/success` return HTTP 200 |
+| 60–120 s demo video | ✅ | Included in the final submission; recording follows `docs/DEMO_SCRIPT.md` |
 
 ## Optional enhancements (only after mandatory)
 

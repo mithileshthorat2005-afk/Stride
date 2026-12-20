@@ -1,6 +1,6 @@
 # Demo Script (60–120 seconds)
 
-An automated 60–120 second video was **not** recorded for this submission. Instead, this is a timed, reproducible walkthrough you can perform (and record) in roughly **90 seconds** to demonstrate every mandatory flow. The same journeys are automated by `npm run test:e2e` and captured as stills in [`screenshots/`](screenshots/).
+The final submission includes a 60–120 second demo video. This document is the timed run sheet used for the recording and reproduces the same walkthrough in roughly **90 seconds**. The same journeys are automated by `npm run test:e2e` and captured as stills in [`screenshots/`](screenshots/).
 
 ## Setup (before recording)
 

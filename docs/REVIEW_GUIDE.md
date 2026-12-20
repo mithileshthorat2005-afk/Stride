@@ -19,7 +19,7 @@ npm run test:e2e     # optional: 15 scenarios in ~95–115 s on port 3100
 
 No environment variables, backend or credentials are needed. Use a private window for a clean `localStorage`.
 
-**Live URL:** not deployed yet (no authenticated Vercel CLI in the build environment — see README §2 and `TEST_REPORT.md` §9). Review locally with the commands above.
+**Live URL:** [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/) — deployed on Vercel; every application route verified with HTTP 200. Review it live or locally with the commands above.
 
 ## 2. Five-minute manual tour
 
@@ -123,17 +123,17 @@ E2E coverage: Flows 1–9 plus keyboard/dialog/reduced-motion, refresh persisten
 | Assignment checklist | `docs/ASSIGNMENT_CHECKLIST.md` |
 | Test report | `docs/TEST_REPORT.md` |
 | Progress log | `docs/PROGRESS.md` |
-| Demo script (video alternative) | `docs/DEMO_SCRIPT.md` |
+| Demo video + script | Demo video included in final submission; timed run sheet: [`docs/DEMO_SCRIPT.md`](DEMO_SCRIPT.md) |
 | Screenshots (10) | `docs/screenshots/01-…` through `05-…` desktop + mobile |
 
 ## 7. Known limitations to keep in mind while reviewing
 
-- **Deployment pending:** no live URL; see README §2 for manual Vercel steps.
+- **Live deployment:** [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/) — all five application routes verified with HTTP 200.
 - **Demo-only payments:** no money moves; `fail@upi` is the only simulated failure; card checks are format/brand/expiry only. Do not enter real card data.
 - **Session-scoped checkout details:** newly added/edited addresses and payment drafts live only in component memory until order creation; relays/refreshes reset them. Successful orders persist their immutable snapshot.
 - **Storage is per-browser:** no cross-tab live sync or server persistence. The bag/order are only as durable as this browser’s `localStorage`.
 - **Audit advisories:** 7 in dev/build chains; fixes need major upgrades (Next 16 / ESLint 10). Not applied at submission freeze.
 - **Accessibility scope:** scripted keyboard/focus/ARIA/reduced-motion checks and computed contrast tokens, but no axe scan or screen-reader session. Hairline borders are low-contrast by design; form inputs are identified by labels as well.
 - **Browser scope:** automation ran on desktop Microsoft Edge headless; Firefox/Safari and physical devices were not automated. Responsive checks use viewport emulation.
-- **No automated video:** `docs/DEMO_SCRIPT.md` is the 60–120 s timed walkthrough alternative.
+- **Demo video:** included in the final submission; [`docs/DEMO_SCRIPT.md`](DEMO_SCRIPT.md) is its timed run sheet.
 - **E2E ports:** 3100 (`E2E_PORT`) and 3101 (`SCREENSHOT_PORT`) must be free, or override them / pass `E2E_BASE_URL` for an already-running production server.

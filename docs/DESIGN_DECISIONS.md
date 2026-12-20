@@ -159,8 +159,8 @@ Muted, success and danger were deliberately darkened from lighter initial candid
 - **Address persistence:** newly added addresses reset on reload by design; this keeps storage minimal and avoids persisting personal data in a demo.
 - **Date semantics:** coupon expiry uses UTC end-of-day and delivery date formatting uses UTC for stability across environments; local order timestamps use the browser timezone (`Intl.DateTimeFormat("en-IN")`).
 - **Dependency advisories:** adding `puppeteer-core` and retaining Next 15.5.31 / ESLint 8 produces `npm audit` findings (7 total: 6 moderate, 1 high) whose available fixes are semver-major upgrades (Next 16, ESLint 10). A major migration was intentionally not forced at submission freeze; see README §22 and `TEST_REPORT.md` for details.
-- **Deployment:** no Vercel CLI/auth existed in the environment, so deployment was documented rather than faked. No live URL is claimed.
-- **Automated video:** not produced; a timed `DEMO_SCRIPT.md` plus ten real screenshots substitute for it.
+- **Deployment:** live on Vercel at [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/); all five application routes return HTTP 200.
+- **Demo video:** included in the final submission; [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) is the timed run sheet for the recorded walkthrough.
 - **Test coverage boundaries:** Vitest covers pure logic; Puppeteer covers integrated browser flows and five viewport sizes on Chromium. No Safari/Firefox/real-device runs, no load/performance profiling, and no automated axe scan were performed.
 - **`next lint` deprecation:** Next 15 prints a deprecation notice for `next lint`; the script still runs and returns zero findings. It can be migrated to ESLint CLI when moving to Next 16.
 - **E2E flake fix:** after Escape, flow 10 initially read `body.style.overflow` before React committed the scroll-lock cleanup; the test now waits for the overflow style to be restored, matching real timing.
