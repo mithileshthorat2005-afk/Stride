@@ -1,166 +1,100 @@
 # Design Decisions
 
-This document records **why** STRIDE looks and works the way it does. It covers visual identity, state architecture, business rules, accessibility, testing choices and known trade-offs. For structure and data flow diagrams see [`ARCHITECTURE.md`](ARCHITECTURE.md); for verification evidence see [`TEST_REPORT.md`](TEST_REPORT.md).
+This document records why STRIDE is built the way it is. System structure and data flow live in [`ARCHITECTURE.md`](ARCHITECTURE.md); actual verification evidence is in [`TEST_REPORT.md`](TEST_REPORT.md).
 
 ## 1. Context and constraints
 
-- Frontend-only assignment demo built on an existing Phase 1.1–1.3 catalogue; work started at Phase 1.4 without redoing completed catalogue phases.
-- No backend, database, auth, payment SDK or paid service. Persistence is browser `localStorage`.
-- No extra state library: the brief asked for a centralized custom bag store without Zustand. React + `useSyncExternalStore` was sufficient.
-- Visual direction: premium editorial sneaker store — warm off-white canvas, ink typography, hairline rules, generous whitespace, restrained motion; avoid generic SaaS cards, gradients, pill-heavy UI and heavy shadows.
-- Required footer text and fixed visibility on every screen, including checkout and success, without hiding actions.
+- Frontend-only assignment built on an existing catalogue shell; no backend, database, authentication, payment SDK or paid service.
+- Persistence is limited to browser `localStorage`.
+- The bag store is custom (no Zustand or Redux), as required by the brief; React's `useSyncExternalStore` is sufficient.
+- Visual direction: editorial sneaker storefront with warm off-white canvas, ink typography, hairline rules and restrained motion — not rounded SaaS cards, gradients or heavy shadows.
+- The footer credit `Made with ❤️ by Mithilesh Thorat` is fixed and visible on every screen without hiding actions.
 
-## 2. Visual identity
-
-### Palette and contrast
+## 2. Visual system
 
 | Token | Value | Role | Contrast on canvas `#F5F3ED` |
 | --- | --- | --- | --- |
-| `--color-canvas` | `#F5F3ED` | Page background, text on ink | 16.16:1 against ink |
-| `--color-surface` | `#ECE9E1` | Image wells, quiet panels, notice boxes | — |
-| `--color-ink` | `#171717` | Primary text, primary buttons, focus outline | 16.16:1 |
-| `--color-muted` | `#6B6960` | Secondary text, eyebrows, footer text | 4.96:1 (4.54:1 on surface) |
-| `--color-success` | `#3F6B45` | Savings, best-offer badge, confirmation accent | 5.57:1 |
-| `--color-danger` | `#A13A2F` | Validation and payment failure text/borders | 5.99:1 |
-| `--color-line` | `#D8D5CC` | Hairline dividers and control borders | decorative (see §12) |
+| `--color-canvas` | `#F5F3ED` | Page background | 16.16:1 against ink |
+| `--color-surface` | `#ECE9E1` | Image wells, quiet panels, notices | — |
+| `--color-ink` | `#171717` | Primary text, buttons, focus ring | 16.16:1 |
+| `--color-muted` | `#6B6960` | Secondary text, eyebrows, footer | 4.96:1 (4.54:1 on surface) |
+| `--color-success` | `#3F6B45` | Savings, best-offer badge, confirmation | 5.57:1 |
+| `--color-danger` | `#A13A2F` | Validation and failure text/borders | 5.99:1 |
+| `--color-line` | `#D8D5CC` | Hairline dividers and control borders | Decorative; below 3:1 |
 
-Muted, success and danger were deliberately darkened from lighter initial candidates so normal-size text meets WCAG AA (4.5:1) on both canvas and surface. Ink is never pure black, keeping the warmer editorial feel. The line token is intentionally subtle and is treated as a structural hairline, not a status colour.
+- **Typography:** Space Grotesk for display/headings and Inter for body/forms, loaded via `next/font/google` with `display: "swap"`. Prices use `Intl.NumberFormat("en-IN")`.
+- **Shape and depth:** square-cornered bordered panels; rounded shapes only for the header bag hit area and count badge. The only shadow is on the transient toast for legibility.
+- **Imagery:** local SVG sneaker illustrations recoloured to the palette (see `public/images/products/CREDITS.md`).
 
-### Typography
+## 3. Custom external store
 
-- **Space Grotesk** for display, headings, numerals and brand wordmark; **Inter** for body copy, forms and UI labels, loaded with `next/font/google` (`display: "swap"`, self-hosted at build).
-- Small uppercase tracked labels (`11px`, `0.18em–0.22em`) establish an editorial rhythm for eyebrows like `YOUR SELECTION`, `ORDER CONFIRMED`, `PAYMENT METHOD`.
-- Prices use tabular-friendly right alignment inside rows; the rupee symbol (₹) and Indian digit grouping come from `Intl.NumberFormat("en-IN")`.
+**Decision:** module-scoped stores in `store/bag-store.ts` and `store/order-store.ts` using `useSyncExternalStore`.
 
-### Shape, depth and imagery
+- A shared `SERVER_STATE` with `hydrated: false` is used for server rendering and the first client render. Hydration flips state only inside a `useEffect` in `BagRuntime`, preventing hydration mismatches.
+- Pure state transitions stay in `lib/bag.ts`; the store only coordinates hydration, persistence, notices and subscriber notification.
+- Checkout reads `getBagStoreState()` synchronously on click to revalidate fresh state instead of trusting values captured at render time.
+- Trade-off: components subscribe to the whole small snapshot (no selector layer, devtools or cross-tab `storage` sync). This keeps the implementation simple and predictable.
 
-- Cards and panels are square-cornered bordered regions (`border-line`), not rounded floating cards. Rounded pills are reserved for the circular bag icon hit area and badge/count shapes.
-- Shadows appear only on the transient toast (`shadow-sm`) for legibility above content; otherwise hierarchy comes from spacing, type scale and 1 px rules.
-- Product illustrations are local SVG sneaker artwork recoloured to the palette (see `public/images/products/CREDITS.md`), displayed in `surface` image wells to keep the grid calm and consistent.
+## 4. Persistence and validation
 
-## 3. State management: custom store over useSyncExternalStore
+**Decision:** store only minimal identifiers and the validated order snapshot.
 
-**Decision:** implement `store/bag-store.ts` and `store/order-store.ts` as module-scoped external stores with subscribe/getSnapshot functions consumed through `useSyncExternalStore`.
-
-**Why:**
-
-- The assignment required a centralized custom bag store without adding Zustand; this uses only React primitives.
-- `useSyncExternalStore` gives a stable server snapshot (`SERVER_STATE = { hydrated: false, ... }`) so statically prerendered HTML and the first client render match. Hydration then flips `hydrated` inside a `useEffect` in `BagRuntime`.
-- Business logic stays in pure immutable functions in `lib/` (`addBagItem`, `incrementBagItem`, `changeBagItemVariant`, `sanitizeBagState`, `revalidateAppliedCoupon`, etc.). The store is a thin coordinator for storage, derived messages and emitting.
-- Checkout can read an authoritative snapshot synchronously at click time via `getBagStoreState()`, which avoids stale closures for payment revalidation.
-- A `submissionLockRef` is used for payment submission because React state updates are asynchronous; an ordinary `useState` boolean cannot prevent two clicks in the same tick.
-
-**Trade-offs:** no devtools/time-travel, no selector-level subscriptions (components subscribe to the whole store snapshot, which is tiny), and no cross-tab `storage` event sync.
-
-## 4. Persistence and hydration
-
-**Decision:** persist only minimal identifiers and snapshots in versioned keys:
-
-- `stride.bag.v1`: `{ version: 1, items: [{ productId, variantId, quantity }], couponCode }`
-- `stride.order.v1`: validated immutable order snapshot.
-
-**Why:**
-
-- Derived values (line totals, MRP totals, discounts, delivery fee, payable, labels) are always recomputed by the pricing/coupon engines, so price changes or logic fixes never leave stale totals in storage.
-- No addresses, payment drafts, UPI IDs, card fields or CVVs are persisted. The order snapshot keeps only safe labels such as `UPI · Google Pay` or `Card · Mastercard ending 4444`.
-- Reading uses `getBrowserStorage`/`readStoredText`/`readJson` with `try/catch`. Unavailable storage (privacy mode, quota, sandbox) falls back to in-memory state without crashing.
-- `sanitizeBagState` rejects wrong shapes/versions, unknown products/variants, unavailable variants, invalid quantities and duplicate lines (merging and capping at 10). `revalidateAppliedCoupon` drops coupons that are unknown, expired or no longer meet the minimum order; a removed coupon due to a bag change surfaces a notice.
-- If stored text existed and was corrupt, or sanitized state differs from raw state, the cleaned state is written back. The order store removes an invalid/corrupt stored snapshot during hydration and shows the safe fallback.
-- Because prices are recomputed from catalogue fixtures, changing catalogue data in a future version will not create price mismatches with saved bags.
+- `stride.bag.v1`: `{ version: 1, items: [{ productId, variantId, quantity }], couponCode }`.
+- `stride.order.v1`: validated `OrderSnapshot`.
+- Derived values (totals, discounts, delivery fee, counts) are recomputed from fixtures every render, so stale derived prices cannot be loaded from storage.
+- No address form data, payment drafts, UPI IDs, card numbers or CVVs are persisted. Orders keep only a safe payment label.
+- Storage access is wrapped in guarded helpers (`lib/storage.ts`) that convert missing, blocked or quota-exceeded storage into safe fallbacks.
+- Hydration sanitizes the bag (`sanitizeBagState` + `revalidateAppliedCoupon`): wrong versions, malformed items, unknown/out-of-stock variants and invalid quantities are dropped; duplicate lines merge and cap at 10; ineligible coupons are removed. Cleaned state is written back when stored text existed and differed.
+- Invalid stored orders are removed during hydration and the confirmation screen shows its safe fallback.
 
 ## 5. Pricing engine
 
-**Decision:** one pure engine in `lib/pricing.ts` using integer paise internally, returning whole rupees.
+**Decision:** one pure engine in `lib/pricing.ts` using integer paise internally.
 
-- Inputs are whole-rupee catalogue prices/MRPs and quantities; `toPaise` multiplies by 100 and all sums, caps and comparisons happen on integers. `fromPaise` divides back exactly because outputs are whole rupees.
-- Delivery rule: free strictly above ₹999 selling subtotal (`FREE_DELIVERY_THRESHOLD = 999`), i.e. ₹999 or less pays ₹49; ₹1,000+ is free; empty bag is ₹0 delivery. E2E and unit tests explicitly pin ₹998 / ₹999 / ₹1,000 and empty-bag cases.
-- Coupon discount is calculated from the selling subtotal **before** coupon or delivery, then clamped to `[0, subtotal]`; payable is `max(0, subtotal − coupon + delivery)`.
-- `freeDeliveryShortfall` is derived in the same place so the "Add ₹X more for free delivery" hint can never disagree with the delivery fee.
-- The same `summarizeBag` + `calculatePricing` composition feeds Bag, Coupons, Checkout and the final order snapshot; no screen computes its own totals.
+- Whole-rupee inputs are converted to paise, all sums/caps/comparisons use integers, and outputs convert back exactly to whole rupees.
+- Delivery is free strictly above ₹999 selling subtotal; ₹999 or less (with items) pays ₹49; an empty bag pays ₹0.
+- Coupons are evaluated on the selling subtotal **before** coupon and delivery; the discount is clamped to `[0, subtotal]`; payable is `max(0, subtotal − coupon + delivery)`.
+- `freeDeliveryShortfall` comes from the same engine, so the bag hint cannot disagree with the fee.
+- `summarizeBag` composes resolved lines, coupon evaluation and `calculatePricing` once for the Bag, Coupons, Checkout and order snapshot. `calculateLineTotal` provides the same integer-paise rule to bag lines and order items.
 
-## 6. Coupons
+## 6. Coupons and bag rules
 
-- Five mock coupons live in `data/coupons.ts`: three flat (`WELCOME100`, `STRIDE200`, `PREMIUM750`) and two percentage with caps (`MOVE15`, `RUN20`). Fixed future expiry dates keep the demo usable during review; tests inject `now` and include expired fixtures.
-- Eligibility compares `sellingSubtotal` (pre-coupon, pre-delivery) against `minOrder` and `now` against the expiry deadline (`expiresAt` end-of-day UTC). Expired takes precedence, then empty bag, then minimum order.
-- Percentage discount is rounded half-up to whole rupees and capped by `maxDiscount` and the subtotal. Flat discount is clamped to the subtotal, so a coupon can never make payable negative.
-- **Available vs Unavailable split:** `CouponsView` evaluates every coupon against the current bag. Unavailable cards explain the exact reason (add ₹X more / expired / add items) and disable their button.
-- **Best offer:** `getBestCoupon` selects the highest actual discount among currently eligible coupons; ties keep fixture order. The highlight is shown on the card and updates as the bag changes; the applied card can be both "Best offer" and "Applied".
-- **One active coupon:** applying a coupon from a card or manual form replaces the current one and routes to `/bag`; `resolveCouponEntry` returns a specific message if the same code is already applied.
-- **Invalidation:** every bag mutation revalidates the applied coupon. If it becomes ineligible the coupon is removed immediately and a dismissible notice explains why. Checkout revalidates again at submit time.
+- Five fixtures in `data/coupons.ts`: three flat (`WELCOME100`, `STRIDE200`, `PREMIUM750`) and two capped percentage coupons (`MOVE15`, `RUN20`). Expiry is the last millisecond of the configured UTC day; tests inject `now` for expired and boundary dates.
+- Eligibility order is expired → empty bag → minimum order. Coupons page separates Available and Unavailable cards with the exact reason ("Add ₹X more…", expired, empty bag).
+- `getBestCoupon` selects the highest actual eligible discount; ties keep fixture order. One coupon is active at a time; applying another replaces it and valid manual/card application returns to `/bag`.
+- Every bag mutation revalidates the applied coupon. An invalidated coupon is removed and a dismissible notice explains why.
+- Lines are keyed by `productId + variantId`. Quantity is capped at 10, minus is disabled at 1 (explicit remove required) and plus at 10. Changing a size to a variant already in the bag merges quantities and removes the source line.
 
-## 7. Bag behaviour and feedback
+## 7. Checkout and mock payments
 
-- Lines are keyed by `productId + variantId`; adding an existing line increments quantity up to 10.
-- Quantity stepper: minus is a no-op at 1 (disabled) and plus is a no-op at 10 (disabled); removal is an explicit trash control, avoiding accidental removal when tapping minus. `setBagItemQuantity` exists in the store/lib for programmatic use and tests.
-- Changing size uses a native `<dialog>` (`BagVariantDialog`). If the target variant already exists, quantities merge (capped at 10) and the source line is removed — `changeBagItemVariant` is implemented purely and unit-tested.
-- Adding from the catalogue opens the size dialog, requires an in-stock size and enabled "Add to bag"; on success the dialog closes, a toast confirms the exact product/size and the header count updates. If the bag action fails (e.g., invalid item), an inline `role="alert"` is shown inside the dialog.
-- The toast lives in a permanently mounted live region in `BagRuntime` so screen readers announce text changes reliably. It auto-dismisses after 6 seconds, includes a **View bag** shortcut, and a 44 px dismiss button.
-- Empty states on `/bag`, `/checkout` and `/success` are treated as first-class screens with clear copy and a primary route back to the catalogue, not blank pages.
+- Two fictional Pune addresses start in component state and can be selected, edited or added. Address validation normalizes Indian mobile numbers (accepts spaces, dashes, `+91`, leading 0) and enforces 10 digits starting 6–9, a 6-digit PIN not starting with 0, and required fields. New addresses are deliberately not persisted.
+- The exact demo notice is shown in Payment: `Demo payment — no real money will be charged. Use fictional payment details only.`
+- **UPI:** app quick-pick or custom ID matching `handle@provider`; selecting an app clears the ID and typing an ID clears the app. `fail@upi` deterministically triggers simulated failure.
+- **Card:** 16 digits, prefix-based brand detection (Visa/Mastercard/RuPay), holder name, MM/YY not before the current month, 3-digit CVV. Demo cards are listed for convenience. Fields exist only in component memory and are cleared when switching methods or leaving checkout.
+- **Net banking:** 5 popular bank buttons plus a full 11-bank select. **COD:** allowed only when payable `< 5000`; if the bag changes so COD becomes ineligible, the method is derived as unselected without effect-driven state synchronization.
+- **States:** `idle → processing → success | failed`. Processing lasts 1,400 ms using `setTimeout`, which is cleared on unmount. Failure releases the lock, shows an alert, keeps the bag and allows retry.
+- **Duplicate prevention:** a synchronous `useRef` lock is acquired before state updates, buttons/fieldsets disable while busy, and the bag is cleared only after the order is saved.
+- **Responsive layout:** desktop uses a two-column layout with sticky order summary; below `lg`, a fixed pay bar sits directly above the footer with page bottom padding reserving space for both.
 
-## 8. Checkout and mock payments
+## 8. Order snapshot
 
-### Addresses
+- `createOrderSnapshot` is the only constructor for an order. It deep-freezes items, pricing and the top-level object, copies purchase-time values and generates a timestamp + random base36 ID (`STR-…`) with collision retry.
+- Estimated delivery is a deterministic +4 days stored as `YYYY-MM-DD`, so the snapshot never changes after creation.
+- Prepaid orders are `paid` with zero due on delivery; COD orders are `due_on_delivery` with the full payable amount due. Success headings, explanatory copy and the pricing label (`Amount paid` vs `Amount due on delivery`) reflect this distinction.
+- The confirmation screen reads only the snapshot, survives refresh, and shows a safe fallback when none exists. **Continue shopping** clears both order and bag before navigating to `/#catalogue`.
+- Persisted snapshots are structurally validated field by field and re-frozen; extra keys are stripped.
 
-- Two fictional saved addresses (Pune, Maharashtra) are provided via `data/addresses.ts`. They can be selected, edited or supplemented by adding a new address. Saved/edited/new addresses beyond the initial fixtures live in component state only; they are not persisted by design (privacy plus minimal scope).
-- Validation is pure (`lib/address.ts`): name/line/city/state length checks, Indian mobile normalized to 10 digits starting 6–9 (accepts common separators, `+91`, leading `0`), PIN exactly 6 digits not starting with 0. Errors are field-level with `aria-invalid` and `aria-describedby`.
-- Editing preserves the previous selection when cancelled; saving trims fields and normalizes mobile; invalid saved data cannot enable payment because `isDeliveryAddressValid` is checked in `canPay` and again at submit.
+## 9. Accessibility and shell
 
-### Payment methods
+- Native `<dialog>` with `showModal()` supplies modal semantics; `trapTabKeyWithin` explicitly wraps Tab/Shift+Tab inside enabled visible controls. Escape restores focus natively; `useBodyScrollLock` restores body styles on cleanup.
+- Visible focus ring is a 2 px ink outline with 2 px offset. Primary actions, form controls, dialog buttons and bag icon buttons use at least 44 px hit areas; compact catalogue filter tabs and some inline text links are smaller.
+- Permanent polite live region for add-to-bag feedback (6 s auto-dismiss, **View bag** link and dismiss button); `role="status"` for coupon notices; `role="alert"` for errors; `aria-busy` while loading or processing.
+- The fixed footer is backed by `--footer-height: 2.5625rem`; `main` reserves bottom padding, and the toast/mobile pay bar offset from the same variable so they sit above the footer.
 
-| Method | Demo validation | Stored label example | Notes |
-| --- | --- | --- | --- |
-| UPI | Quick-pick app or UPI ID matching `handle@provider` | `UPI · Google Pay`, `UPI · demo@upi` | `fail@upi` deterministically triggers simulated failure |
-| Card | 16 digits, Visa/Mastercard/RuPay prefix, holder ≥ 2 chars, MM/YY valid and not past, 3-digit CVV | `Card · Visa ending 1111` | Demo cards provided; drafts only in memory and cleared on method change/success |
-| Net banking | Select one of 11 banks (5 popular quick picks + full select) | `Net banking · HDFC Bank` | No real redirect |
-| Cash on delivery | Allowed only when payable < ₹5,000 (strict) | `Cash on delivery` | Payment status `due_on_delivery` |
+## 10. Rejected alternatives
 
-- The exact demo notice required by the brief is rendered in the Payment section: `Demo payment — no real money will be charged. Use fictional payment details only.`
-- Card brand detection is prefix-based for demonstration, not a real BIN lookup. Expiry is valid for the current month (not before it). CVV is length-checked only and never persisted.
-- **COD strict threshold:** `payable < 5000`. This is derived from current pricing on every render. If COD is selected and the bag changes so payable reaches ₹5,000+, the checkout treats the method as unselected (no effect-based state sync) and explains why via the disabled hint. E2E Flow 4 covers a high-value bag and COD invalidation.
-- **Idle → Processing → Success / Failure:** states are explicit in `PaymentStatus`. Processing shows `Processing…` for 1,400 ms using `window.setTimeout`; the timer is cleared on unmount. On simulated failure the lock releases, status becomes `failed` with a `role="alert"` message, the bag is unchanged and retry works. On success the order is saved first, the bag is cleared second, then the router navigates to `/success`.
-- **Double-submit protection:** a ref lock acquired synchronously before setting state, plus disabled buttons while busy, plus post-success bag clearing. E2E Flow 9 fires rapid repeated clicks and asserts exactly one order snapshot/order ID survives.
-- **Disabled pay conditions:** missing/invalid address, no method, incomplete/invalid method fields, invalid coupon, empty bag, processing/success, or invalidated COD. The reason text underneath/beside the button tells the user what to fix.
-
-### Layout decision
-
-- Desktop (≥ `lg`/1024 px): two-column checkout with the summary and pay button in a sticky aside (`top: 1.5rem`), so the pay action remains visible while editing address/payment fields.
-- Mobile/tablet (< 1024 px): the summary appears in the page flow and a fixed pay bar is pinned directly above the fixed footer (`bottom: calc(var(--footer-height) + env(safe-area-inset-bottom))`), with `z-30` below the footer's `z-40`. The page reserves bottom padding (`pb-44`) so focused fields and content can scroll clear of both bars.
-
-## 9. Order snapshot and success
-
-- `createOrderSnapshot` is the only constructor for an order. It deep-freezes items, items array, pricing and the top-level object, copies quantities/prices/variants at payment time, and generates an ID with timestamp + random base36 component and collision retry (`STR-<ts>-<5 chars>`).
-- Estimated delivery is a deterministic +4 days stored as an ISO date, so the snapshot does not change over time.
-- Prepaid orders are stored as `paymentStatus: "paid"` with `amountDueOnDelivery: 0`; COD orders as `"due_on_delivery"` with the full payable due. The success screen uses different headings/copy for the two cases (`Your order is placed.` + "Please pay ₹X on delivery — payment has not been collected yet." vs `Thank you for your order.` + demo success message), and the pricing summary label switches between `Amount paid` and `Amount due on delivery`.
-- Success reads only the snapshot, not the bag, so the confirmation is immutable. Refresh restores it. **Continue shopping** and fallback links clear both order and bag before going to `/#catalogue`; direct `/success` visits without a snapshot show the safe "No recent order" fallback.
-- The check icon animates in with a 420 ms scale/opacity keyframe (`animate-check-in`); under `prefers-reduced-motion: reduce` the animation is set to `none` so the final state appears immediately.
-
-## 10. Accessibility decisions
-
-- Native semantics first: `<dialog>` with `showModal()` for modal behaviour (inert background, Escape handling, top layer), `<fieldset disabled>` for grouped disabling during payment, `<dl>/<dt>/<dd>` for order meta, real links for navigation and real buttons for actions.
-- **Explicit focus wrap:** native modal dialogs make the page inert, but during testing Tab from the last focusable control moved focus out of the dialog to browser chrome. `trapTabKeyWithin` handles Tab/Shift+Tab at the boundaries and wraps to the first/last enabled visible focusable element. It is used by both size dialogs. Escape close restores focus to the trigger natively; `useBodyScrollLock` restores previous body overflow in effect cleanup.
-- Focus-visible ring is a 2 px solid ink outline with 2 px offset, verified in E2E flow 10 via `:focus-visible` and computed styles.
-- Live feedback: permanent polite status region for toast; `role="status"` notice for coupon removal with dismiss button; `role="alert"` for field/payment errors; loading screens use `role="status" aria-busy="true"`. Checkout pay button uses `aria-busy` while processing and `aria-describedby` pointing to its disabled reason hint.
-- Touch targets: bag link, toast dismiss, stepper buttons and primary actions use at least 44 px height/width.
-- Color is never the only carrier of state: badges use text ("BEST OFFER", "SELECTED", "Payment due on delivery"), errors use text and borders, selected payment cards have radio state and border emphasis.
-- Responsive verification is scripted at 360, 390, 768, 1024 and 1440 widths, covering horizontal overflow, footer clearance, control clearance and pay-bar placement.
-
-## 11. Footer and global shell
-
-- The footer is fixed (`position: fixed; bottom: 0; z-40`) with a hairline top border and canvas background, containing exactly `Made with ❤️ by Mithilesh Thorat`.
-- A CSS variable `--footer-height: 2.5625rem` encodes padding + text line + border. `main` reserves `pb-[calc(3.5rem+env(safe-area-inset-bottom))]`, and the mobile checkout bar and toast are offset from the footer using the same variable, preventing overlap at the page bottom.
-- `BagRuntime` is mounted once in the root layout after the footer so state hydration, the toast live region and order hydration exist on every route without turning the layout into a client component.
-- `app/icon.svg` provides the favicon so production pages avoid a 404 for `/favicon.ico`; E2E asserts no HTTP ≥ 400 responses per scenario.
-
-## 12. Known design and engineering trade-offs
-
-- **Hairline contrast:** `--color-line` (`#D8D5CC`) is intentionally subtle for editorial borders and is below 3:1 against the canvas. Text inputs rely on labels and box shape rather than border contrast; a future accessibility pass could darken form-control borders specifically while keeping dividers light.
-- **Toast overlap with mobile pay bar:** the toast sits 12 px above the footer (`z-50`). On mobile checkout, the fixed pay bar is also above the footer, so the transient toast (normally absent on checkout after adding items) could temporarily cover the pay bar if a bag event occurred there. No bag mutation is triggered from checkout itself, so this was accepted as a low-risk edge; moving the toast above the pay bar would be a straightforward refinement.
-- **No cross-tab sync:** `storage` events are not subscribed; opening two tabs means whichever tab writes last wins on reload. Acceptable for a single-session demo; adding a `storage` listener would be simple in `BagRuntime`.
-- **Address persistence:** newly added addresses reset on reload by design; this keeps storage minimal and avoids persisting personal data in a demo.
-- **Date semantics:** coupon expiry uses UTC end-of-day and delivery date formatting uses UTC for stability across environments; local order timestamps use the browser timezone (`Intl.DateTimeFormat("en-IN")`).
-- **Dependency advisories:** adding `puppeteer-core` and retaining Next 15.5.31 / ESLint 8 produces `npm audit` findings (7 total: 6 moderate, 1 high) whose available fixes are semver-major upgrades (Next 16, ESLint 10). A major migration was intentionally not forced at submission freeze; see README §22 and `TEST_REPORT.md` for details.
-- **Deployment:** live on Vercel at [https://stride-nine-henna.vercel.app/](https://stride-nine-henna.vercel.app/); all five application routes return HTTP 200.
-- **Demo video:** included in the final submission; [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) is the timed run sheet for the recorded walkthrough.
-- **Test coverage boundaries:** Vitest covers pure logic; Puppeteer covers integrated browser flows and five viewport sizes on Chromium. No Safari/Firefox/real-device runs, no load/performance profiling, and no automated axe scan were performed.
-- **`next lint` deprecation:** Next 15 prints a deprecation notice for `next lint`; the script still runs and returns zero findings. It can be migrated to ESLint CLI when moving to Next 16.
-- **E2E flake fix:** after Escape, flow 10 initially read `body.style.overflow` before React committed the scroll-lock cleanup; the test now waits for the overflow style to be restored, matching real timing.
+- **Zustand/Redux/Context:** unnecessary for two small snapshots; the brief required a custom store, and `useSyncExternalStore` handles SSR-safe subscriptions directly.
+- **Storing derived totals:** rejected to avoid stale prices and duplicated business rules.
+- **Form or validation libraries:** validation is small, pure and unit-tested; adding dependencies would increase surface area.
+- **Real backend/payment SDK:** out of scope for a frontend-only assignment; mock flows demonstrate state handling without network or credentials.
+- **Next 16 / ESLint 10 migration during freeze:** rejected to avoid a semver-major upgrade and config regression late in submission; documented as follow-up work in the README.
