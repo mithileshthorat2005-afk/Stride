@@ -182,14 +182,6 @@ async function visibleAlertTexts(page) {
 // Header, footer and feedback region
 // ---------------------------------------------------------------------------
 
-async function getHeaderBagCount(page) {
-  return page.evaluate(() => {
-    const link = document.querySelector('header a[href="/bag"]');
-    const badge = link?.querySelector("span");
-    return badge ? Number(badge.textContent.trim()) : NaN;
-  });
-}
-
 async function getHeaderBagLabel(page) {
   return page.evaluate(
     () => document.querySelector('header a[href="/bag"]')?.getAttribute("aria-label") ?? "",
@@ -288,8 +280,8 @@ async function findProductCard(page, name) {
 }
 
 /**
- * Real mouse/keyboard-free DOM click with centering so fixed bars/footers
- * cannot intercept the pointer.
+ * Scrolls the element into the viewport centre before clicking so fixed bars
+ * and the footer cannot intercept the pointer.
  */
 async function clickCentered(handle) {
   await handle.evaluate((element) =>
@@ -299,10 +291,7 @@ async function clickCentered(handle) {
   await handle.click();
 }
 
-async function addProductToBag(
-  page,
-  { name, size, dismiss = true, verifyToast = true },
-) {
+async function addProductToBag(page, { name, size, dismiss = true }) {
   const card = await findProductCard(page, name);
   const trigger = await card.$('button[aria-haspopup="dialog"]');
   await card.dispose();
@@ -410,9 +399,6 @@ async function addProductToBag(
   const toastText = await getFeedbackText(page);
   assert.ok(toastText.includes("View bag"), "Toast should include a View bag shortcut");
 
-  if (verifyToast) {
-    // Callers may assert the concrete brand/name message from toastText.
-  }
   if (dismiss) {
     await dismissToast(page);
   }
@@ -763,13 +749,6 @@ async function selectPaymentMethod(page, method) {
   );
 }
 
-async function isVisible(page, selector) {
-  return page.$eval(
-    selector,
-    (element) => element.getClientRects().length > 0,
-  ).catch(() => false);
-}
-
 async function getVisiblePayButtonInfo(page) {
   return page.evaluate(() => {
     const buttons = [...document.querySelectorAll("[data-pay-variant]")];
@@ -996,17 +975,7 @@ async function assertContentClearOfFixedBar(page, selector, label = "page") {
   );
 }
 
-async function waitForDocumentReady(page) {
-  await page.waitForFunction(
-    () =>
-      document.readyState === "complete" &&
-      document.querySelector('[role="status"][aria-busy="true"]') === null,
-    { timeout: 10000 },
-  );
-}
-
 module.exports = {
-  FOOTER_TEXT,
   FEEDBACK_SELECTOR,
   assertContentClearOfFixedBar,
   assertControlsClearOfFooter,
@@ -1017,33 +986,25 @@ module.exports = {
   changeBagLineSize,
   clickAriaButton,
   clickButtonByText,
-  clickCentered,
   clickCouponCardButton,
   clickLinkByText,
   clickVisiblePayButton,
   dismissToast,
   fillInput,
-  findProductCard,
   getBagLines,
   getBreakdown,
   getCouponSectionCodes,
   getFeedbackText,
-  getFooterMetrics,
-  getHeaderBagCount,
   getHeaderBagLabel,
   getInputValue,
   getStoredState,
   getSuccessDetails,
-  getVisiblePayButtonHandle,
   getVisiblePayButtonInfo,
   goto,
-  isVisible,
   launchBrowser,
   mainText,
-  normalizeText,
   openBagViaHeader,
   openSession,
-  resolveBrowserPath,
   scrollToBottom,
   selectPaymentMethod,
   sleep,
@@ -1051,7 +1012,6 @@ module.exports = {
   waitForApp,
   waitForBagLines,
   waitForBreakdownValue,
-  waitForDocumentReady,
   waitForHeaderBagCount,
   waitForPath,
   waitForPayButton,

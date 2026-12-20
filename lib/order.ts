@@ -1,4 +1,4 @@
-import type { PriceBreakdown } from "@/lib/pricing";
+import { calculateLineTotal, type PriceBreakdown } from "@/lib/pricing";
 import type {
   OrderItemSnapshot,
   OrderPaymentStatus,
@@ -8,7 +8,7 @@ import type { PaymentMethodId } from "@/types/payment";
 import type { UkSize } from "@/types/product";
 
 /** Estimated delivery is a simple deterministic offset from the order date. */
-export const ESTIMATED_DELIVERY_DAYS = 4;
+const ESTIMATED_DELIVERY_DAYS = 4;
 
 export interface OrderLineInput {
   productId: string;
@@ -94,7 +94,7 @@ export function createOrderSnapshot(input: CreateOrderInput): OrderSnapshot {
       price: line.price,
       mrp: line.mrp,
       quantity: line.quantity,
-      lineTotal: line.price * line.quantity,
+      lineTotal: calculateLineTotal(line.price, line.quantity),
     }),
   );
 

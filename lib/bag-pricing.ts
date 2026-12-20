@@ -1,8 +1,4 @@
-import {
-  getBagItemCount,
-  resolveBagLines,
-  type BagLine,
-} from "@/lib/bag";
+import { resolveBagLines, type BagLine } from "@/lib/bag";
 import { evaluateCoupon, findCouponByCode } from "@/lib/coupons";
 import { calculatePricing, type PriceBreakdown } from "@/lib/pricing";
 import type { PersistedBagState } from "@/types/bag";
@@ -54,7 +50,7 @@ export function summarizeBag(
 
   return {
     lines,
-    count: getBagItemCount(bag.items),
+    count: lines.reduce((total, line) => total + line.item.quantity, 0),
     subtotal,
     coupon,
     couponEvaluation,

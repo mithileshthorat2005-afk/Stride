@@ -101,7 +101,7 @@ export function getBagStoreState(): BagStoreState {
 }
 
 function persist(bag: PersistedBagState): void {
-  writeJson(getBrowserStorage("local"), BAG_STORAGE_KEY, bag);
+  writeJson(getBrowserStorage(), BAG_STORAGE_KEY, bag);
 }
 
 /**
@@ -114,7 +114,7 @@ export function hydrateBagStore(): void {
     return;
   }
 
-  const storage = getBrowserStorage("local");
+  const storage = getBrowserStorage();
   const rawText = readStoredText(storage, BAG_STORAGE_KEY);
   const raw = readJson(storage, BAG_STORAGE_KEY);
   const sanitized = sanitizeBagState(raw, products);

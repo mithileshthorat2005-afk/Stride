@@ -97,8 +97,7 @@ describe("readJson / writeJson / removeStoredItem", () => {
 
   it("returns null for browser storage outside the browser", () => {
     expect(typeof window).toBe("undefined");
-    expect(getBrowserStorage("local")).toBeNull();
-    expect(getBrowserStorage("session")).toBeNull();
+    expect(getBrowserStorage()).toBeNull();
   });
 });
 

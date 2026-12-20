@@ -30,7 +30,6 @@ const {
   getBreakdown,
   getCouponSectionCodes,
   getFeedbackText,
-  getHeaderBagCount,
   getHeaderBagLabel,
   getInputValue,
   getStoredState,

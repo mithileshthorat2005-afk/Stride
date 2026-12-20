@@ -65,7 +65,7 @@ export function hydrateOrderStore(): void {
     return;
   }
 
-  const storage = getBrowserStorage("local");
+  const storage = getBrowserStorage();
   const rawText = readStoredText(storage, ORDER_STORAGE_KEY);
   const order = loadOrderSnapshot(storage);
   if (rawText !== null && order === null) {
@@ -77,18 +77,12 @@ export function hydrateOrderStore(): void {
 
 /** Stores the single active order snapshot for the confirmation screen. */
 export function saveOrder(order: OrderSnapshot): void {
-  saveOrderSnapshot(getBrowserStorage("local"), order);
+  saveOrderSnapshot(getBrowserStorage(), order);
   setState({ hydrated: true, order });
 }
 
 /** Removes the active order snapshot when the user continues shopping. */
 export function clearOrder(): void {
-  clearOrderSnapshot(getBrowserStorage("local"));
+  clearOrderSnapshot(getBrowserStorage());
   setState({ hydrated: true, order: null });
 }
-
-/**
- * Marker used by tests and diagnostics to confirm only the documented keys
- * are written to browser storage.
- */
-export const ORDER_STORAGE_KEY_NAME = ORDER_STORAGE_KEY;

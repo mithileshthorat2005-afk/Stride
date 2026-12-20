@@ -1,6 +1,10 @@
 import { formatINR } from "@/lib/currency";
 import { evaluateCoupon } from "@/lib/coupons";
-import { calculateDiscountPercent, type PricingLine } from "@/lib/pricing";
+import {
+  calculateDiscountPercent,
+  calculateLineTotal,
+  type PricingLine,
+} from "@/lib/pricing";
 import {
   BAG_STATE_VERSION,
   type BagItem,
@@ -18,7 +22,7 @@ export const EMPTY_BAG_STATE: PersistedBagState = Object.freeze({
   couponCode: null,
 });
 
-export function isValidQuantity(quantity: number): boolean {
+function isValidQuantity(quantity: number): boolean {
   return (
     Number.isInteger(quantity) &&
     quantity >= 1 &&
@@ -40,7 +44,7 @@ export function findVariantById(
   return product.variants.find((variant) => variant.id === variantId) ?? null;
 }
 
-export function findBagItem(
+function findBagItem(
   items: readonly BagItem[],
   productId: string,
   variantId: string,
@@ -303,7 +307,7 @@ export function resolveBagLines(
       item,
       product,
       variant,
-      lineTotal: product.price * item.quantity,
+      lineTotal: calculateLineTotal(product.price, item.quantity),
       discountPercent: calculateDiscountPercent(product.price, product.mrp),
     });
   }

@@ -12,14 +12,14 @@ export interface StorageLike {
 export const BAG_STORAGE_KEY = "stride.bag.v1";
 export const ORDER_STORAGE_KEY = "stride.order.v1";
 
-/** Returns window storage, or null during SSR or when access throws. */
-export function getBrowserStorage(kind: "local" | "session"): StorageLike | null {
+/** Returns window.localStorage, or null during SSR or when access throws. */
+export function getBrowserStorage(): StorageLike | null {
   if (typeof window === "undefined") {
     return null;
   }
 
   try {
-    return kind === "local" ? window.localStorage : window.sessionStorage;
+    return window.localStorage;
   } catch {
     return null;
   }
